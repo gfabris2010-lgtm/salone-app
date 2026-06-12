@@ -1,0 +1,555 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Registro Appuntamenti — Salone</title>
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+  :root {
+    --bg: #FAFAF8; --surface: #FFFFFF; --surface2: #F4F3EF;
+    --border: #E2E0D8; --border2: #CCCAC0;
+    --text: #1A1916; --text2: #6B6960; --text3: #9E9C93;
+    --accent: #534AB7; --accent-light: #EEEDFE; --accent-text: #3C3489;
+    --green-bg: #EAF3DE; --green-text: #3B6D11;
+    --amber-bg: #FAEEDA; --amber-text: #854F0B;
+    --red-bg: #FCEBEB; --red-text: #A32D2D;
+    --radius: 10px; --radius-sm: 6px;
+  }
+  body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif; background: var(--bg); color: var(--text); min-height: 100vh; }
+
+  /* TOP BAR */
+  .top-bar { background: var(--surface); border-bottom: 1px solid var(--border); padding: 0 2rem; height: 60px; display: flex; align-items: center; justify-content: space-between; position: sticky; top: 0; z-index: 10; }
+  .logo { display: flex; align-items: center; gap: 10px; }
+  .logo-icon { width: 32px; height: 32px; background: var(--accent); border-radius: var(--radius-sm); display: flex; align-items: center; justify-content: center; color: #fff; font-size: 16px; }
+  .logo-name { font-size: 15px; font-weight: 600; letter-spacing: -0.01em; }
+  .logo-sub { font-size: 11px; color: var(--text3); margin-top: 1px; }
+  .top-stats { display: flex; gap: 1rem; align-items: center; }
+  .stat-pill { display: flex; align-items: center; gap: 6px; font-size: 12px; color: var(--text2); background: var(--surface2); border: 1px solid var(--border); border-radius: 20px; padding: 4px 12px; }
+  .stat-pill strong { color: var(--text); font-size: 13px; }
+  .btn-report-top { font-size: 12px; font-weight: 600; color: #fff; background: var(--accent); border: none; border-radius: var(--radius-sm); padding: 6px 14px; cursor: pointer; font-family: inherit; transition: opacity 0.15s; }
+  .btn-report-top:hover { opacity: 0.85; }
+
+  /* LAYOUT */
+  .main { max-width: 1100px; margin: 0 auto; padding: 2rem 2rem 4rem; display: grid; grid-template-columns: 320px 1fr; gap: 1.5rem; align-items: start; }
+
+  /* FORM PANEL */
+  .panel { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); overflow: hidden; position: sticky; top: 76px; }
+  .panel-header { padding: 1rem 1.25rem 0.75rem; border-bottom: 1px solid var(--border); display: flex; align-items: center; gap: 8px; }
+  .panel-header-icon { width: 28px; height: 28px; background: var(--accent-light); border-radius: var(--radius-sm); display: flex; align-items: center; justify-content: center; font-size: 14px; }
+  .panel-title { font-size: 14px; font-weight: 600; }
+  .panel-body { padding: 1.25rem; display: flex; flex-direction: column; gap: 14px; }
+  .field { display: flex; flex-direction: column; gap: 5px; }
+  .field label { font-size: 11px; font-weight: 600; color: var(--text2); letter-spacing: 0.05em; text-transform: uppercase; }
+  .field input { height: 38px; padding: 0 10px; border: 1px solid var(--border2); border-radius: var(--radius-sm); font-size: 14px; background: var(--surface); color: var(--text); font-family: inherit; outline: none; transition: border-color 0.15s, box-shadow 0.15s; width: 100%; }
+  .field input:focus { border-color: var(--accent); box-shadow: 0 0 0 3px rgba(83,74,183,0.12); }
+  .service-cards { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+  .svc-card { border: 1.5px solid var(--border); border-radius: var(--radius-sm); padding: 10px; cursor: pointer; transition: border-color 0.15s, background 0.15s; text-align: left; background: var(--surface); }
+  .svc-card:hover { border-color: var(--accent); background: var(--accent-light); }
+  .svc-card.selected { border-color: var(--accent); background: var(--accent-light); }
+  .svc-card .svc-name { font-size: 12px; font-weight: 600; color: var(--text); }
+  .svc-card .svc-meta { font-size: 11px; color: var(--text3); margin-top: 2px; }
+  .svc-card .svc-price { font-size: 13px; font-weight: 700; color: var(--accent); margin-top: 4px; }
+  .btn-submit { width: 100%; height: 42px; background: var(--accent); color: #fff; border: none; border-radius: var(--radius-sm); font-size: 14px; font-weight: 600; cursor: pointer; display: flex; align-items: center; justify-content: center; gap: 8px; transition: opacity 0.15s, transform 0.1s; font-family: inherit; }
+  .btn-submit:hover { opacity: 0.9; }
+  .btn-submit:active { transform: scale(0.98); }
+  .btn-submit:disabled { opacity: 0.5; cursor: not-allowed; }
+
+  /* RIGHT PANEL */
+  .right-panel { display: flex; flex-direction: column; gap: 1rem; }
+
+  /* REPORT CARD */
+  .report-card { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); overflow: hidden; }
+  .report-header { padding: 1rem 1.25rem; border-bottom: 1px solid var(--border); display: flex; align-items: center; justify-content: space-between; }
+  .report-title { font-size: 14px; font-weight: 600; display: flex; align-items: center; gap: 8px; }
+  .report-date-selector { display: flex; align-items: center; gap: 8px; }
+  .report-date-selector input { height: 30px; padding: 0 8px; border: 1px solid var(--border2); border-radius: var(--radius-sm); font-size: 12px; background: var(--surface); color: var(--text); font-family: inherit; outline: none; }
+  .report-date-selector input:focus { border-color: var(--accent); }
+  .btn-dl { font-size: 12px; color: var(--accent-text); background: var(--accent-light); border: 1px solid var(--accent); border-radius: var(--radius-sm); padding: 4px 12px; cursor: pointer; font-family: inherit; font-weight: 600; transition: opacity 0.15s; }
+  .btn-dl:hover { opacity: 0.8; }
+  .report-body { padding: 1.25rem; }
+  .report-metrics { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; margin-bottom: 1.25rem; }
+  .metric { background: var(--surface2); border-radius: var(--radius-sm); padding: 12px 14px; }
+  .metric-label { font-size: 11px; color: var(--text3); font-weight: 600; letter-spacing: 0.04em; text-transform: uppercase; margin-bottom: 4px; }
+  .metric-value { font-size: 22px; font-weight: 700; color: var(--text); font-variant-numeric: tabular-nums; }
+  .metric-sub { font-size: 11px; color: var(--text3); margin-top: 2px; }
+  .report-section-title { font-size: 12px; font-weight: 600; color: var(--text2); text-transform: uppercase; letter-spacing: 0.05em; margin-bottom: 10px; }
+  .report-services { display: flex; flex-direction: column; gap: 8px; margin-bottom: 1.25rem; }
+  .svc-row { display: flex; align-items: center; gap: 10px; }
+  .svc-row-name { font-size: 13px; color: var(--text); min-width: 120px; }
+  .svc-bar-wrap { flex: 1; height: 8px; background: var(--surface2); border-radius: 4px; overflow: hidden; }
+  .svc-bar { height: 8px; background: var(--accent); border-radius: 4px; transition: width 0.4s ease; }
+  .svc-row-count { font-size: 12px; color: var(--text3); min-width: 60px; text-align: right; font-variant-numeric: tabular-nums; }
+  .report-clients { display: flex; flex-direction: column; gap: 6px; }
+  .client-row { display: flex; align-items: center; justify-content: space-between; padding: 8px 10px; background: var(--surface2); border-radius: var(--radius-sm); font-size: 13px; }
+  .client-name { font-weight: 600; }
+  .client-meta { color: var(--text3); font-size: 12px; }
+  .client-total { font-weight: 700; color: var(--accent); font-size: 13px; }
+  .empty-report { text-align: center; color: var(--text3); font-size: 13px; padding: 1.5rem 0; }
+
+  /* TABLE CARD */
+  .table-card { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); overflow: hidden; }
+  .table-card-header { padding: 1rem 1.25rem; border-bottom: 1px solid var(--border); display: flex; align-items: center; justify-content: space-between; }
+  .table-card-title { font-size: 14px; font-weight: 600; }
+  .header-actions { display: flex; gap: 8px; align-items: center; }
+  .btn-action { font-size: 12px; color: var(--text2); background: none; border: 1px solid var(--border); border-radius: var(--radius-sm); padding: 4px 10px; cursor: pointer; font-family: inherit; transition: color 0.15s, border-color 0.15s, background 0.15s; }
+  .btn-action:hover { background: var(--surface2); border-color: var(--border2); color: var(--text); }
+  .btn-action.export-btn:hover { background: var(--accent-light); border-color: var(--accent); color: var(--accent-text); }
+  .btn-clear { font-size: 12px; color: var(--text3); background: none; border: 1px solid var(--border); border-radius: var(--radius-sm); padding: 4px 10px; cursor: pointer; font-family: inherit; transition: color 0.15s, border-color 0.15s; }
+  .btn-clear:hover { color: var(--red-text); border-color: #F09595; background: var(--red-bg); }
+  .save-indicator { font-size: 11px; color: var(--text3); display: flex; align-items: center; gap: 4px; transition: color 0.3s; }
+  .save-indicator.saved { color: var(--green-text); }
+
+  table { width: 100%; border-collapse: collapse; font-size: 13px; }
+  th { background: var(--surface2); padding: 9px 12px; text-align: left; font-size: 10px; font-weight: 700; color: var(--text3); letter-spacing: 0.06em; text-transform: uppercase; border-bottom: 1px solid var(--border); white-space: nowrap; }
+  td { padding: 12px; border-bottom: 1px solid var(--border); vertical-align: top; color: var(--text); }
+  tr:last-child td { border-bottom: none; }
+  tr:hover td { background: #FAFAF8; }
+  .empty-row td { padding: 3rem 1rem; text-align: center; color: var(--text3); font-size: 13px; }
+  .empty-icon { font-size: 28px; margin-bottom: 8px; display: block; }
+  .badge { display: inline-flex; align-items: center; gap: 4px; font-size: 11px; font-weight: 600; padding: 3px 8px; border-radius: 20px; }
+  .badge-ok { background: var(--green-bg); color: var(--green-text); }
+  .badge-warn { background: var(--amber-bg); color: var(--amber-text); }
+  .badge-pending { background: var(--surface2); color: var(--text3); }
+  .response-text { font-size: 12px; line-height: 1.65; white-space: pre-wrap; color: var(--text2); margin-top: 6px; font-family: 'SF Mono', 'Fira Mono', monospace; }
+  .name-cell { font-weight: 600; font-size: 13px; }
+  .phone-cell { color: var(--text3); font-size: 12px; margin-top: 2px; }
+  .time-cell { font-weight: 700; font-size: 14px; font-variant-numeric: tabular-nums; }
+  .date-cell { font-size: 12px; color: var(--text2); }
+  .svc-tag { display: inline-block; background: var(--accent-light); color: var(--accent-text); font-size: 11px; font-weight: 600; padding: 2px 8px; border-radius: 20px; }
+  .spinner { width: 14px; height: 14px; border: 2px solid rgba(255,255,255,0.3); border-top-color: #fff; border-radius: 50%; animation: spin 0.8s linear infinite; display: inline-block; }
+  .spinner-dark { border-color: rgba(83,74,183,0.2); border-top-color: var(--accent); }
+  @keyframes spin { to { transform: rotate(360deg); } }
+
+  @media (max-width: 800px) {
+    .main { grid-template-columns: 1fr; padding: 1rem; }
+    .panel { position: static; }
+    .top-stats { display: none; }
+    table { font-size: 12px; }
+    .report-metrics { grid-template-columns: repeat(2, 1fr); }
+  }
+</style>
+</head>
+<body>
+
+<header class="top-bar">
+  <div class="logo">
+    <div class="logo-icon">✂️</div>
+    <div>
+      <div class="logo-name">Salone — Registro</div>
+      <div class="logo-sub">Assistente prenotazioni AI</div>
+    </div>
+  </div>
+  <div class="top-stats">
+    <div class="stat-pill">Oggi: <strong id="stat-today">0</strong></div>
+    <div class="stat-pill">Incasso oggi: <strong id="stat-revenue">€0</strong></div>
+    <div class="stat-pill">Totale: <strong id="stat-total">0</strong></div>
+    <button class="btn-report-top" onclick="scrollToReport()">📊 Vedi report</button>
+  </div>
+</header>
+
+<main class="main">
+
+  <!-- FORM -->
+  <aside class="panel">
+    <div class="panel-header">
+      <div class="panel-header-icon">📅</div>
+      <div class="panel-title">Nuova prenotazione</div>
+    </div>
+    <div class="panel-body">
+      <div class="field">
+        <label>Nome cliente</label>
+        <input type="text" id="inp-name" placeholder="es. Maria Rossi" />
+      </div>
+      <div class="field">
+        <label>Telefono</label>
+        <input type="tel" id="inp-phone" placeholder="es. 3391234567" />
+      </div>
+      <div class="field">
+        <label>Data</label>
+        <input type="date" id="inp-date" />
+      </div>
+      <div class="field">
+        <label>Ora inizio</label>
+        <input type="time" id="inp-time" step="900" />
+      </div>
+      <div class="field">
+        <label>Servizio</label>
+        <div class="service-cards" id="service-cards">
+          <button class="svc-card" data-service="Taglio Donna" onclick="selectService(this)">
+            <div class="svc-name">✂️ Taglio Donna</div>
+            <div class="svc-meta">45 min + 15 buffer</div>
+            <div class="svc-price">€35</div>
+          </button>
+          <button class="svc-card" data-service="Colore" onclick="selectService(this)">
+            <div class="svc-name">🎨 Colore</div>
+            <div class="svc-meta">90 min + 15 buffer</div>
+            <div class="svc-price">€55</div>
+          </button>
+          <button class="svc-card" data-service="Balayage" onclick="selectService(this)">
+            <div class="svc-name">🌟 Balayage</div>
+            <div class="svc-meta">180 min + 15 buffer</div>
+            <div class="svc-price">€120</div>
+          </button>
+          <button class="svc-card" data-service="Piega" onclick="selectService(this)">
+            <div class="svc-name">💨 Piega</div>
+            <div class="svc-meta">30 min + 15 buffer</div>
+            <div class="svc-price">€20</div>
+          </button>
+        </div>
+        <input type="hidden" id="inp-service" />
+      </div>
+      <button class="btn-submit" id="btn-add" onclick="addAppointment()">
+        <span id="btn-text">✨ Analizza e aggiungi</span>
+      </button>
+    </div>
+  </aside>
+
+  <!-- RIGHT -->
+  <section class="right-panel">
+
+    <!-- REPORT -->
+    <div class="report-card" id="report-section">
+      <div class="report-header">
+        <div class="report-title">📊 Report giornaliero</div>
+        <div class="report-date-selector">
+          <input type="date" id="report-date" onchange="renderReport()" />
+          <button class="btn-dl" onclick="downloadReport()">⬇️ Scarica PDF</button>
+        </div>
+      </div>
+      <div class="report-body" id="report-body">
+        <div class="empty-report">Seleziona una data per vedere il report.</div>
+      </div>
+    </div>
+
+    <!-- TABLE -->
+    <div class="table-card">
+      <div class="table-card-header">
+        <div style="display:flex;align-items:center;gap:10px">
+          <div class="table-card-title">📋 Registro appuntamenti</div>
+          <span class="save-indicator" id="save-indicator">💾 Salvato</span>
+        </div>
+        <div class="header-actions">
+          <button class="btn-action export-btn" onclick="exportData()">⬇️ Esporta JSON</button>
+          <label class="btn-action" style="cursor:pointer">⬆️ Importa JSON<input type="file" accept=".json" onchange="importData(event)" style="display:none"></label>
+          <button class="btn-clear" onclick="clearAll()">🗑 Svuota</button>
+        </div>
+      </div>
+      <table>
+        <thead>
+          <tr>
+            <th>#</th>
+            <th>Cliente</th>
+            <th>Data / Ora</th>
+            <th>Servizio</th>
+            <th>Responso assistente</th>
+          </tr>
+        </thead>
+        <tbody id="tbody">
+          <tr class="empty-row"><td colspan="5"><span class="empty-icon">📆</span>Nessun appuntamento ancora.</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+  </section>
+</main>
+
+<script>
+const LISTINO = {
+  "Taglio Donna": { durata: 45, prezzo: 35 },
+  "Colore":       { durata: 90, prezzo: 55 },
+  "Balayage":     { durata: 180, prezzo: 120 },
+  "Piega":        { durata: 30, prezzo: 20 }
+};
+const BUFFER = 15;
+const LS_KEY = 'salone_registro_v1';
+let appointments = [];
+let selectedService = '';
+let saveTimer = null;
+
+try {
+  const saved = localStorage.getItem(LS_KEY);
+  if (saved) { appointments = JSON.parse(saved); appointments.forEach(a => { a.loading = false; }); }
+} catch(e) {}
+
+const today = new Date().toISOString().split('T')[0];
+document.getElementById('inp-date').valueAsDate = new Date();
+document.getElementById('report-date').value = today;
+
+function saveToStorage() {
+  try {
+    localStorage.setItem(LS_KEY, JSON.stringify(appointments));
+    const ind = document.getElementById('save-indicator');
+    ind.textContent = '✅ Salvato';
+    ind.classList.add('saved');
+    clearTimeout(saveTimer);
+    saveTimer = setTimeout(() => { ind.textContent = '💾 Salvato'; ind.classList.remove('saved'); }, 2000);
+  } catch(e) {}
+}
+
+function selectService(el) {
+  document.querySelectorAll('.svc-card').forEach(c => c.classList.remove('selected'));
+  el.classList.add('selected');
+  selectedService = el.dataset.service;
+  document.getElementById('inp-service').value = selectedService;
+}
+
+function timeToMin(t) { const [h,m] = t.split(':').map(Number); return h*60+m; }
+function minToTime(m) { const h = Math.floor(m/60), mm = m%60; return String(h).padStart(2,'0')+':'+String(mm).padStart(2,'0'); }
+function formatDate(d) { return d ? d.split('-').reverse().join('/') : ''; }
+function esc(s) { return String(s||'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;'); }
+
+function getPriceFromResponse(resp) {
+  if (!resp) return 0;
+  const m = resp.match(/€(\d+)/);
+  return m ? parseInt(m[1]) : 0;
+}
+
+function updateStats() {
+  const t = new Date().toISOString().split('T')[0];
+  const todayAppts = appointments.filter(a => a.date === t);
+  const revenue = todayAppts.reduce((sum, a) => sum + getPriceFromResponse(a.response), 0);
+  document.getElementById('stat-today').textContent = todayAppts.length;
+  document.getElementById('stat-revenue').textContent = '€' + revenue;
+  document.getElementById('stat-total').textContent = appointments.length;
+}
+
+async function addAppointment() {
+  const name = document.getElementById('inp-name').value.trim();
+  const phone = document.getElementById('inp-phone').value.trim();
+  const date = document.getElementById('inp-date').value;
+  const time = document.getElementById('inp-time').value;
+  const service = selectedService;
+  if (!name || !date || !time || !service) { alert('Compila tutti i campi: nome, data, ora e seleziona un servizio.'); return; }
+
+  const btn = document.getElementById('btn-add');
+  btn.disabled = true;
+  document.getElementById('btn-text').innerHTML = '<span class="spinner"></span> Analisi AI in corso...';
+
+  const newEntry = { id: Date.now(), name, phone, date, time, service, response: null, loading: true };
+  appointments.push(newEntry);
+  renderTable();
+  updateStats();
+
+  const prev = appointments.filter(a => a.id !== newEntry.id && (a.name.toLowerCase() === name.toLowerCase() || (phone && a.phone === phone)) && a.response && !a.response.includes('⚠️'));
+  const lastVisit = prev.length > 0 ? prev[prev.length-1] : null;
+  const sameDay = appointments.filter(a => a.id !== newEntry.id && a.date === date && a.response);
+
+  const systemPrompt = `Sei l'assistente virtuale di un salone di parrucchiera. Rispondi SOLO con il testo schematico, senza aggiungere altre frasi.
+LISTINO: Taglio Donna 45min €35 | Colore 90min €55 | Balayage 180min €120 | Piega 30min €20. Buffer pulizia: +15min sempre.
+STORICO: se ci sono visite precedenti usa prezzo e durata dell'ultima visita.
+CONFLITTI: verifica sovrapposizioni di orario nello stesso giorno.
+FORMATO OBBLIGATORIO:
+[Servizio] rilevato per [Nome].
+⏱️ Durata: [X] min (con buffer) | 💰 Prezzo: €[X]
+✅ Nessun conflitto. Confermi?
+oppure: ⚠️ Conflitto dalle [OraInizio] alle [OraFine] con [NomeAltroCliente]. Spostare a [OrarioLibero]?`;
+
+  const userMsg = `NUOVA RICHIESTA:
+Nome: ${name} | Telefono: ${phone||'non fornito'} | Data: ${date} | Ora: ${time} | Servizio: ${service}
+STORICO: ${lastVisit ? `Ultima visita — ${lastVisit.service}, ${lastVisit.date}, ${lastVisit.time}` : 'Nessuno storico.'}
+APPUNTAMENTI IL ${date}:
+${sameDay.length > 0 ? sameDay.map(a => { const dur=(LISTINO[a.service]?.durata||45)+BUFFER; return `- ${a.name}: ${a.time}→${minToTime(timeToMin(a.time)+dur)} (${a.service}, ${dur}min)`; }).join('\n') : 'Nessuno.'}
+Scrivi il responso nel formato obbligatorio.`;
+
+  try {
+    const resp = await fetch("https://api.anthropic.com/v1/messages", {
+      method: "POST", headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ model: "claude-sonnet-4-6", max_tokens: 300, system: systemPrompt, messages: [{ role: "user", content: userMsg }] })
+    });
+    const data = await resp.json();
+    newEntry.response = data.content?.map(b => b.text||'').join('') || 'Errore nella risposta AI.';
+  } catch(e) { newEntry.response = '⚠️ Errore di connessione. Riprova.'; }
+
+  newEntry.loading = false;
+  renderTable();
+  renderReport();
+  saveToStorage();
+  updateStats();
+
+  btn.disabled = false;
+  document.getElementById('btn-text').textContent = '✨ Analizza e aggiungi';
+  document.getElementById('inp-name').value = '';
+  document.getElementById('inp-phone').value = '';
+  document.getElementById('inp-time').value = '';
+  document.querySelectorAll('.svc-card').forEach(c => c.classList.remove('selected'));
+  selectedService = '';
+}
+
+function renderTable() {
+  const tbody = document.getElementById('tbody');
+  if (!appointments.length) {
+    tbody.innerHTML = `<tr class="empty-row"><td colspan="5"><span class="empty-icon">📆</span>Nessun appuntamento ancora.</td></tr>`;
+    return;
+  }
+  tbody.innerHTML = appointments.map((a,i) => {
+    let rHtml = '';
+    if (a.loading) { rHtml = `<span class="badge badge-pending"><span class="spinner spinner-dark"></span> Analisi...</span>`; }
+    else if (a.response) {
+      const isC = a.response.includes('⚠️');
+      rHtml = (isC ? `<span class="badge badge-warn">⚠️ Conflitto</span>` : `<span class="badge badge-ok">✅ Libero</span>`) + `<div class="response-text">${esc(a.response)}</div>`;
+    }
+    return `<tr>
+      <td style="color:var(--text3);font-size:12px;width:36px">${i+1}</td>
+      <td><div class="name-cell">${esc(a.name)}</div><div class="phone-cell">${esc(a.phone||'—')}</div></td>
+      <td><div class="time-cell">${esc(a.time)}</div><div class="date-cell">${formatDate(a.date)}</div></td>
+      <td><span class="svc-tag">${esc(a.service)}</span></td>
+      <td>${rHtml}</td>
+    </tr>`;
+  }).join('');
+}
+
+function renderReport() {
+  const date = document.getElementById('report-date').value;
+  const body = document.getElementById('report-body');
+  if (!date) { body.innerHTML = '<div class="empty-report">Seleziona una data.</div>'; return; }
+
+  const dayAppts = appointments.filter(a => a.date === date && a.response && !a.loading);
+  if (!dayAppts.length) { body.innerHTML = `<div class="empty-report">Nessun appuntamento per il ${formatDate(date)}.</div>`; return; }
+
+  const totalRevenue = dayAppts.reduce((s,a) => s + getPriceFromResponse(a.response), 0);
+  const confirmed = dayAppts.filter(a => !a.response.includes('⚠️')).length;
+  const conflicts = dayAppts.filter(a => a.response.includes('⚠️')).length;
+  const totalMin = dayAppts.filter(a => !a.response.includes('⚠️')).reduce((s,a) => s + (LISTINO[a.service]?.durata||45) + BUFFER, 0);
+  const hours = Math.floor(totalMin/60), mins = totalMin%60;
+
+  // Services breakdown
+  const svcCount = {};
+  dayAppts.forEach(a => { svcCount[a.service] = (svcCount[a.service]||0) + 1; });
+  const maxCount = Math.max(...Object.values(svcCount));
+  const svcRows = Object.entries(svcCount).sort((a,b) => b[1]-a[1]).map(([svc,cnt]) => {
+    const pct = Math.round((cnt/maxCount)*100);
+    return `<div class="svc-row">
+      <span class="svc-row-name">${esc(svc)}</span>
+      <div class="svc-bar-wrap"><div class="svc-bar" style="width:${pct}%"></div></div>
+      <span class="svc-row-count">${cnt} appt · €${(LISTINO[svc]?.prezzo||0)*cnt}</span>
+    </div>`;
+  }).join('');
+
+  // Top clients
+  const clientMap = {};
+  dayAppts.forEach(a => {
+    if (!clientMap[a.name]) clientMap[a.name] = { count: 0, revenue: 0, services: [] };
+    clientMap[a.name].count++;
+    clientMap[a.name].revenue += getPriceFromResponse(a.response);
+    clientMap[a.name].services.push(a.service);
+  });
+  const clientRows = Object.entries(clientMap).sort((a,b) => b[1].revenue - a[1].revenue).slice(0,5).map(([name,d]) => `
+    <div class="client-row">
+      <div><div class="client-name">${esc(name)}</div><div class="client-meta">${d.services.join(', ')} · ${d.count} appuntamento/i</div></div>
+      <div class="client-total">€${d.revenue}</div>
+    </div>`).join('');
+
+  body.innerHTML = `
+    <div class="report-metrics">
+      <div class="metric"><div class="metric-label">Incasso</div><div class="metric-value">€${totalRevenue}</div><div class="metric-sub">${confirmed} confermati</div></div>
+      <div class="metric"><div class="metric-label">Appuntamenti</div><div class="metric-value">${dayAppts.length}</div><div class="metric-sub">${conflicts} conflitti</div></div>
+      <div class="metric"><div class="metric-label">Ore lavorate</div><div class="metric-value">${hours}h ${mins > 0 ? mins+'m' : ''}</div><div class="metric-sub">buffer incluso</div></div>
+      <div class="metric"><div class="metric-label">Media a cliente</div><div class="metric-value">€${confirmed > 0 ? Math.round(totalRevenue/confirmed) : 0}</div><div class="metric-sub">per visita</div></div>
+    </div>
+    <div class="report-section-title">Servizi del giorno</div>
+    <div class="report-services">${svcRows}</div>
+    <div class="report-section-title">Clienti</div>
+    <div class="report-clients">${clientRows}</div>`;
+}
+
+function scrollToReport() {
+  document.getElementById('report-section').scrollIntoView({ behavior: 'smooth', block: 'start' });
+}
+
+function downloadReport() {
+  const date = document.getElementById('report-date').value;
+  const dayAppts = appointments.filter(a => a.date === date);
+  if (!dayAppts.length) { alert('Nessun dato per questa data.'); return; }
+
+  const totalRevenue = dayAppts.reduce((s,a) => s + getPriceFromResponse(a.response), 0);
+  const confirmed = dayAppts.filter(a => a.response && !a.response.includes('⚠️')).length;
+  const svcCount = {};
+  dayAppts.forEach(a => { svcCount[a.service] = (svcCount[a.service]||0)+1; });
+
+  const rows = dayAppts.map((a,i) => `
+    <tr>
+      <td>${i+1}</td><td>${a.name}</td><td>${a.phone||'—'}</td>
+      <td>${a.time}</td><td>${a.service}</td>
+      <td>${a.response && !a.response.includes('⚠️') ? '✅ Confermato' : '⚠️ Conflitto'}</td>
+      <td>€${getPriceFromResponse(a.response)}</td>
+    </tr>`).join('');
+
+  const svcSummary = Object.entries(svcCount).map(([s,c]) => `<li>${s}: ${c} appuntamento/i</li>`).join('');
+
+  const html = `<!DOCTYPE html><html lang="it"><head><meta charset="UTF-8">
+  <title>Report ${formatDate(date)}</title>
+  <style>
+    body { font-family: Arial, sans-serif; padding: 2rem; color: #1A1916; }
+    h1 { font-size: 20px; margin-bottom: 4px; }
+    .sub { color: #6B6960; font-size: 13px; margin-bottom: 2rem; }
+    .metrics { display: flex; gap: 2rem; margin-bottom: 2rem; }
+    .m { background: #F4F3EF; padding: 12px 20px; border-radius: 8px; }
+    .m-val { font-size: 24px; font-weight: 700; }
+    .m-lbl { font-size: 11px; color: #9E9C93; text-transform: uppercase; margin-bottom: 4px; }
+    table { width: 100%; border-collapse: collapse; font-size: 13px; margin-top: 1rem; }
+    th { background: #F4F3EF; padding: 8px 10px; text-align: left; font-size: 11px; text-transform: uppercase; letter-spacing: 0.05em; color: #6B6960; }
+    td { padding: 8px 10px; border-bottom: 1px solid #E2E0D8; }
+    ul { margin: 0.5rem 0 0 1rem; font-size: 13px; color: #6B6960; }
+    h2 { font-size: 14px; margin-top: 2rem; margin-bottom: 6px; }
+    @media print { body { padding: 1rem; } }
+  </style></head><body>
+  <h1>📊 Report Giornaliero — ${formatDate(date)}</h1>
+  <div class="sub">Generato il ${new Date().toLocaleDateString('it-IT')} alle ${new Date().toLocaleTimeString('it-IT', {hour:'2-digit',minute:'2-digit'})}</div>
+  <div class="metrics">
+    <div class="m"><div class="m-lbl">Incasso totale</div><div class="m-val">€${totalRevenue}</div></div>
+    <div class="m"><div class="m-lbl">Appuntamenti</div><div class="m-val">${dayAppts.length}</div></div>
+    <div class="m"><div class="m-lbl">Confermati</div><div class="m-val">${confirmed}</div></div>
+  </div>
+  <h2>Riepilogo servizi</h2><ul>${svcSummary}</ul>
+  <h2>Dettaglio appuntamenti</h2>
+  <table><thead><tr><th>#</th><th>Nome</th><th>Telefono</th><th>Ora</th><th>Servizio</th><th>Stato</th><th>Prezzo</th></tr></thead>
+  <tbody>${rows}</tbody></table>
+  </body></html>`;
+
+  const blob = new Blob([html], { type: 'text/html' });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url; a.download = `report_salone_${date}.html`; a.click();
+  URL.revokeObjectURL(url);
+}
+
+function exportData() {
+  if (!appointments.length) { alert('Nessun dato da esportare.'); return; }
+  const d = new Date().toISOString().split('T')[0];
+  const blob = new Blob([JSON.stringify(appointments, null, 2)], { type: 'application/json' });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a'); a.href = url; a.download = `registro_salone_${d}.json`; a.click();
+  URL.revokeObjectURL(url);
+}
+
+function importData(event) {
+  const file = event.target.files[0]; if (!file) return;
+  const reader = new FileReader();
+  reader.onload = (e) => {
+    try {
+      const data = JSON.parse(e.target.result);
+      if (!Array.isArray(data)) throw new Error();
+      if (appointments.length > 0) {
+        const choice = confirm(`Trovati ${data.length} appuntamenti nel file.\nOK = AGGIUNGI ai dati esistenti.\nAnnulla = SOSTITUISCI tutto.`);
+        appointments = choice ? [...appointments, ...data] : data;
+      } else { appointments = data; }
+      appointments.forEach(a => { a.loading = false; });
+      renderTable(); renderReport(); updateStats(); saveToStorage();
+    } catch(err) { alert('File non valido. Usa solo file JSON esportati da questa app.'); }
+  };
+  reader.readAsText(file);
+  event.target.value = '';
+}
+
+function clearAll() {
+  if (!appointments.length) return;
+  if (confirm('Svuotare tutto il registro?')) {
+    appointments = []; renderTable(); renderReport(); updateStats(); saveToStorage();
+  }
+}
+
+renderTable(); renderReport(); updateStats();
+</script>
+</body>
+</html>
